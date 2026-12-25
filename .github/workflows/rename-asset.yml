@@ -1,0 +1,35 @@
+name: Rename release asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      asset_id:
+        description: "release asset id"
+        required: true
+      name_b64:
+        description: "desired asset name (base64 of UTF-8)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rename asset via GitHub API
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_ID: ${{ inputs.asset_id }}
+          NAME_B64: ${{ inputs.name_b64 }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, urllib.request
+          name = base64.b64decode(os.environ["NAME_B64"]).decode("utf-8")
+          url = "https://api.github.com/repos/icbc2033/doc-split-tool/releases/assets/" + os.environ["ASSET_ID"]
+          req = urllib.request.Request(url, data=json.dumps({"name": name}).encode("utf-8"), method="PATCH",
+              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "Content-Type": "application/json"})
+          r = json.load(urllib.request.urlopen(req))
+          print("renamed to:", r["name"], "| size:", r["size"], "| digest:", r.get("digest"))
+          PY
