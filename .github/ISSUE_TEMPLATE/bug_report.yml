@@ -1,0 +1,76 @@
+name: 缺陷报告
+description: 报告一个缺陷或异常行为
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索已有 Issue，并确认已阅读 README 的「已知限制」。
+        **请勿上传含个人隐私的真实文档**，可用 `make_samples.py` / `make_samples_v13.py` 生成的样本或结构描述代替。
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 简要说明遇到了什么问题
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 文件类型
+      options:
+        - PDF (.pdf)
+        - Word (.docx)
+        - Excel (.xlsx)
+        - PowerPoint (.pptx)
+        - 界面/其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 工具版本
+      placeholder: "例如 v1.3.0（exe 或源码运行）"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本
+      placeholder: "例如 Windows 11 23H2 64 位"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 越具体越好（上限设置、是否勾选「保留跨表公式引用」等）
+      placeholder: |
+        1. 载入 ...
+        2. 上限设为 ...
+        3. 点击「开始分割」
+        4. 出现 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 报错文字、日志末尾、或汇总里的核对表内容
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 报告 JSON（可选）
+      description: 可用 `--cli --report report.json` 得到报告；请贴上 `warnings` 与 `verify` 部分，并自行去除敏感路径
+      render: text
+    validations:
+      required: false

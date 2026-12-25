@@ -1,0 +1,49 @@
+# ---- 构建产物 / 缓存 ----
+dist/
+build/
+build_spec/
+__pycache__/
+*.py[cod]
+*.spec
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- 打包/测试临时文件 ----
+_test_*/
+_t*/
+_exe*/
+*.log
+*.tmp
+*.bak
+*.orig
+
+# ---- 真实文档与生成的测试样本（体积大、含个人内容，不入库） ----
+samples/
+*.pdf
+*.docx
+*.xlsx
+*.pptx
+*.doc
+*.xls
+*.ppt
+*.docm
+*.xlsm
+*.pptm
+
+# ---- 图片：只保留 README 用的界面截图，其余不入库 ----
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+!docs/screenshot.png
+!app.ico
+
+# ---- 本地编辑器 / 系统文件 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,22 @@
+# 默认：自动识别文本，统一 LF 换行
+* text=auto eol=lf
+
+# 源码与文档
+*.py text eol=lf diff=python
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# 二进制文件
+*.ico binary
+*.png binary
+*.exe binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+
+# GitHub 语言统计：截图与图标不计入
+docs/screenshot.png linguist-documentation
+app.ico linguist-vendored

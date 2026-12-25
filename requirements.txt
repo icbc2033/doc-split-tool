@@ -1,0 +1,10 @@
+# 运行依赖
+# 说明：tkinter（含 ttk/filedialog/messagebox）随 Windows 官方 Python 安装包自带，无需 pip 安装。
+# 开发与测试环境：Python 3.13 / Windows 11 x64
+
+pikepdf>=10.0          # PDF 对象级页面复制（qpdf），测试版本 10.19.0
+python-docx>=1.2       # DOCX 重新打开与核对，测试版本 1.2.0
+python-pptx>=1.0       # PPTX 重新打开与核对，测试版本 1.0.2
+openpyxl>=3.1          # XLSX 重新打开与核对，测试版本 3.1.5
+lxml>=5.0              # OOXML 部件读写，测试版本 6.1.3
+tkinterdnd2>=0.7       # 拖拽载入（tkdnd），测试版本 0.7.0
