@@ -1,0 +1,37 @@
+name: Docs sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_url:
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download zip and sync docs
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "repo.zip"
+          $ext = Join-Path $env:RUNNER_TEMP "repo"
+          Invoke-WebRequest -Uri "${{ inputs.zip_url }}" -OutFile $zip
+          if (Test-Path $ext) { Remove-Item $ext -Recurse -Force }
+          Expand-Archive -Path $zip -DestinationPath $ext -Force
+          git config core.autocrlf false
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          $src = Join-Path $env:RUNNER_TEMP "repo"
+          $dst = (Get-Location).Path
+          robocopy $src $dst /E /XD "$src\.github\workflows" /NFL /NDL /NJH /NJS /NP
+          if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
+          git add -A
+          git status --short
+          git commit -m "docs: remove stray trailing block from markdown files; README: release asset name is doc-split-tool.exe"
+          git push origin HEAD:main
