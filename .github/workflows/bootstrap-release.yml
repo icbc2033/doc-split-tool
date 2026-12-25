@@ -43,10 +43,9 @@ jobs:
           git config core.autocrlf false
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if (Test-Path ".github/workflows/bootstrap-release.yml") { Remove-Item ".github/workflows/bootstrap-release.yml" -Force }
           $src = Join-Path $env:RUNNER_TEMP "repo"
           $dst = (Get-Location).Path
-          robocopy $src $dst /E /NFL /NDL /NJH /NJS /NP
+          robocopy $src $dst /E /XD "$src\.github\workflows" /NFL /NDL /NJH /NJS /NP
           if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
           git add -A
           git status --short
