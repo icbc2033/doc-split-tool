@@ -13,6 +13,14 @@ import subprocess
 import sys
 import tempfile
 
+# Windows CI runner 的默认控制台编码可能是 cp1252，打印中文会 UnicodeEncodeError：
+# 统一把本进程输出改为 UTF-8（不可用时忽略），并让子进程用 UTF-8 模式。
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENTRY = os.path.join(ROOT, "doc_split_tool.py")
 
@@ -106,7 +114,11 @@ def main():
             builder(src)
             cmd = [sys.executable, ENTRY, "--cli", "--input", src, "--output-dir", out,
                    "--limit", "1", "--mode", "overwrite", "--extlink", "on", "--report", rep_path]
-            p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            env = dict(os.environ)
+            env["PYTHONUTF8"] = "1"
+            env["PYTHONIOENCODING"] = "utf-8"
+            p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", env=env)
             if p.returncode != 0:
                 failures.append("{}: CLI 退出码 {} / {}".format(name, p.returncode, (p.stderr or "")[-500:]))
                 continue
