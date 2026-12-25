@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   syntax-and-smoke:
     name: 语法检查 + CLI 冒烟测试（Windows）
