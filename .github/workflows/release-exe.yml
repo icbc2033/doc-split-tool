@@ -1,0 +1,63 @@
+name: Release exe
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要挂附件的 Release tag（需已存在）"
+        required: true
+        default: "v1.3.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-attach:
+    name: 构建 Windows 单文件 exe 并上传到 Release
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 安装依赖
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: 构建单文件 exe（python build.py）
+        shell: pwsh
+        run: |
+          python build.py
+
+      - name: 显示 exe 大小与 SHA-256
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem dist -Filter *.exe | Select-Object -First 1).FullName
+          if (-not $exe) { throw "dist 下没有找到 exe" }
+          Get-Item $exe | Select-Object Name, Length | Format-List
+          Get-FileHash $exe -Algorithm SHA256 | Format-List
+
+      - name: 上传到 Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 注意：GitHub 不支持非 ASCII 的 Release 附件名（会回退成 default.exe），
+          # 所以复制成 ASCII 文件名 doc-split-tool.exe 再上传（程序自身窗口标题仍是「文档无损分割工具」）。
+          $exe = (Get-ChildItem dist -Filter *.exe | Select-Object -First 1).FullName
+          $upload = Join-Path $env:RUNNER_TEMP "doc-split-tool.exe"
+          Copy-Item $exe $upload -Force
+          $tag = "${{ inputs.tag }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $upload --title $tag --notes "见仓库 CHANGELOG.md"
+          } else {
+            gh release upload $tag $upload --clobber
+          }
