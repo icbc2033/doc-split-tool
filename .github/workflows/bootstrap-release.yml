@@ -1,0 +1,78 @@
+name: Bootstrap release v1.3.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_url:
+        description: "repo content zip url"
+        required: true
+      exe_url:
+        description: "exe asset url"
+        required: true
+      notes_url:
+        description: "release notes url"
+        required: true
+      tag:
+        description: "release tag"
+        required: true
+        default: "v1.3.0"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and unpack repo zip
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "repo.zip"
+          $ext = Join-Path $env:RUNNER_TEMP "repo"
+          Invoke-WebRequest -Uri "${{ inputs.zip_url }}" -OutFile $zip
+          if (Test-Path $ext) { Remove-Item $ext -Recurse -Force }
+          Expand-Archive -Path $zip -DestinationPath $ext -Force
+          Get-ChildItem $ext -Force | Select-Object -ExpandProperty Name
+
+      - name: Commit files to main
+        shell: pwsh
+        run: |
+          git config core.autocrlf false
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if (Test-Path ".github/workflows/bootstrap-release.yml") { Remove-Item ".github/workflows/bootstrap-release.yml" -Force }
+          $src = Join-Path $env:RUNNER_TEMP "repo"
+          $dst = (Get-Location).Path
+          robocopy $src $dst /E /NFL /NDL /NJH /NJS /NP
+          if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
+          git add -A
+          git status --short
+          git commit -m "chore: v1.3.0 initial open-source release (sources, docs, CI)"
+          git push origin HEAD:main
+
+      - name: Tag
+        shell: pwsh
+        run: |
+          git tag -f "${{ inputs.tag }}"
+          git push origin "refs/tags/${{ inputs.tag }}" --force
+
+      - name: Download exe and notes, create release with exe asset
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ inputs.tag }}"
+          $assetName = "文档无损分割工具.exe"
+          $assetPath = Join-Path $env:RUNNER_TEMP $assetName
+          $notesPath = Join-Path $env:RUNNER_TEMP "notes.md"
+          Invoke-WebRequest -Uri "${{ inputs.exe_url }}" -OutFile $assetPath
+          Invoke-WebRequest -Uri "${{ inputs.notes_url }}" -OutFile $notesPath
+          $size = (Get-Item $assetPath).Length
+          $hash = (Get-FileHash $assetPath -Algorithm SHA256).Hash.ToLower()
+          Write-Output "exe: $size bytes  sha256=$hash"
+          if ($hash -ne "21a20fd5ebffb11e2302456e256994a0d3600ba010823f0fb8517163c3e17128") { throw "exe sha256 mismatch: $hash" }
+          gh release create $tag $assetPath --title $tag --notes-file $notesPath
+          gh release view $tag --json url,assets
