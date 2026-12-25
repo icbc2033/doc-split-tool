@@ -1,35 +1,39 @@
-name: Rename release asset
+name: Reupload release asset
 
 on:
   workflow_dispatch:
     inputs:
-      asset_id:
-        description: "release asset id"
+      exe_url:
         required: true
-      name_b64:
-        description: "desired asset name (base64 of UTF-8)"
+      old_asset_id:
+        required: true
+      name_enc:
         required: true
 
 permissions:
   contents: write
 
 jobs:
-  rename:
+  reupload:
     runs-on: ubuntu-latest
     steps:
-      - name: Rename asset via GitHub API
+      - name: Download exe, upload with name, delete old asset
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          ASSET_ID: ${{ inputs.asset_id }}
-          NAME_B64: ${{ inputs.name_b64 }}
+          EXE_URL: ${{ inputs.exe_url }}
+          OLD_ID: ${{ inputs.old_asset_id }}
+          NAME_ENC: ${{ inputs.name_enc }}
         run: |
-          python3 - <<'PY'
-          import base64, json, os, urllib.request
-          name = base64.b64decode(os.environ["NAME_B64"]).decode("utf-8")
-          url = "https://api.github.com/repos/icbc2033/doc-split-tool/releases/assets/" + os.environ["ASSET_ID"]
-          req = urllib.request.Request(url, data=json.dumps({"name": name}).encode("utf-8"), method="PATCH",
-              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "Content-Type": "application/json"})
-          r = json.load(urllib.request.urlopen(req))
-          print("renamed to:", r["name"], "| size:", r["size"], "| digest:", r.get("digest"))
-          PY
+          set -euo pipefail
+          curl -sSL "$EXE_URL" -o exe.bin
+          ls -l exe.bin
+          sha256sum exe.bin
+          UP=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/icbc2033/doc-split-tool/releases/tags/v1.3.0 | python3 -c "import json,sys; print(json.load(sys.stdin)['upload_url'].split('{')[0])")
+          echo "upload url: $UP"
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary @exe.bin "$UP?name=$NAME_ENC" -o resp.json -w "upload http: %{http_code}\n"
+          python3 -c "import json; d=json.load(open('resp.json')); print('uploaded:', d.get('name'), d.get('size'), d.get('digest'), d.get('browser_download_url'), d.get('message'))"
+          NEWID=$(python3 -c "import json; print(json.load(open('resp.json')).get('id',''))")
+          if [ -z "$NEWID" ]; then echo "upload failed"; exit 1; fi
+          curl -sS -X DELETE -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/icbc2033/doc-split-tool/releases/assets/$OLD_ID" -o /dev/null -w "delete old http: %{http_code}\n"
+          curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/icbc2033/doc-split-tool/releases/tags/v1.3.0 | python3 -c "import json,sys; d=json.load(sys.stdin); print('assets now:', [(a['name'], a['size']) for a in d['assets']])"
