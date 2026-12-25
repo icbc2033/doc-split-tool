@@ -23,16 +23,3 @@
 
 - 仅支持最新发布版本（Windows 10 / 11 64 位）。
 - 第三方依赖（pikepdf、python-docx、python-pptx、openpyxl、lxml、tkinterdnd2）的安全问题，也欢迎告知，我们会评估并升级依赖。
-
-内容由AI生成
-
----
-AIGC:
-  Label: "1"
-  ContentProducer: 001191340100MA8QP9WJ5400000
-  ProduceID: e9cf408e-5386-4c77-8c44-d92d22bc1c6b:40d47d74-0400-4d44-b412-1f19df32f065
-  ReservedCode1: ""
-  ContentPropagator: 001191340100MA8QP9WJ5400000
-  PropagateID: e9cf408e-5386-4c77-8c44-d92d22bc1c6b:40d47d74-0400-4d44-b412-1f19df32f065
-  ReservedCode2: ""
----

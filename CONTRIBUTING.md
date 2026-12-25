@@ -68,16 +68,3 @@ python build.py
 ## 行为准则
 
 友善、就事论事；不提交他人的私有文档或个人信息。
-
-内容由AI生成
-
----
-AIGC:
-  Label: "1"
-  ContentProducer: 001191340100MA8QP9WJ5400000
-  ProduceID: e9cf408e-5386-4c77-8c44-d92d22bc1c6b:d4132225-8e27-49d8-8623-743ece1f8680
-  ReservedCode1: ""
-  ContentPropagator: 001191340100MA8QP9WJ5400000
-  PropagateID: e9cf408e-5386-4c77-8c44-d92d22bc1c6b:d4132225-8e27-49d8-8623-743ece1f8680
-  ReservedCode2: ""
----

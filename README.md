@@ -24,7 +24,7 @@
 
 ## 下载安装
 
-- 到本仓库的 **Releases** 页面下载 `文档无损分割工具.exe`（单文件，约 50 MB）。
+- 到本仓库的 **Releases** 页面下载 `doc-split-tool.exe`（程序窗口标题为「文档无损分割工具」；单文件，约 50 MB）。
 - 系统要求：**Windows 10 / 11 64 位**。
 - 该 exe **未做代码签名**：首次运行时 Windows SmartScreen 可能提示「Windows 已保护你的电脑」，点「更多信息」→「仍要运行」即可。
 - 单文件（onefile）程序首次启动需要解压到临时目录，**约 3–5 秒**属正常现象。
@@ -187,16 +187,3 @@ python make_samples_v13.py
 ## 许可证
 
 [MIT](LICENSE) © 2026 icbc2033
-
-内容由AI生成
-
----
-AIGC:
-  Label: "1"
-  ContentProducer: 001191340100MA8QP9WJ5400000
-  ProduceID: e9cf408e-5386-4c77-8c44-d92d22bc1c6b:4447733e-49b0-4dab-8f63-5709007ce13f
-  ReservedCode1: ""
-  ContentPropagator: 001191340100MA8QP9WJ5400000
-  PropagateID: e9cf408e-5386-4c77-8c44-d92d22bc1c6b:4447733e-49b0-4dab-8f63-5709007ce13f
-  ReservedCode2: ""
----
